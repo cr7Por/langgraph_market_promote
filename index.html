@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <title>简易聊天机器人</title>
+  <style>
+    body { font-family: "Microsoft YaHei", Arial, sans-serif; margin: 30px; }
+    #chat { border: 1px solid #999; min-height: 300px; padding: 10px; margin-bottom: 10px; background: #fafaff;}
+    .user { color: #1976d2; margin: 5px 0; }
+    .ai   { color: #3b873e; margin: 5px 0; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <h2>Chatbot DEMO</h2>
+  <div id="chat"></div>
+  <input id="input" type="text" placeholder="请输入内容..." style="width: 60%;" />
+  <button id="send">发送</button>
+  <div style="margin-top:20px;border:1px dashed #aaa;padding:6px;" id="raw-area">
+    <b>【开发调试：下方原始SSE分片实时拼接】</b>
+    <div id="raw-chunks"></div>
+  </div>
+
+  <script>
+    const chatDiv = document.getElementById('chat');
+    const input = document.getElementById('input');
+    const send = document.getElementById('send');
+
+    function escapeHTML(str) {
+      return String(str).replace(/[<>&]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;'
+      }[c]));
+    }
+
+    // 只生成一次 thread_id，全局有效
+    const thread_id = 'webdemo' + (Math.random() + '').slice(2);
+
+    send.onclick = function () {
+      const text = input.value.trim();
+      if (!text) return;
+      printMsg('user', text);
+
+      input.value = '';
+      // 用全局唯一 thread_id
+      const url = `http://172.25.250.183:8000/query/?original_query=${encodeURIComponent(text)}&thread_id=${thread_id}`;
+      printMsg('ai', ''); // 预留一行
+      // 只获取本次刚刚创建的 ai div
+      const aiDiv = Array.from(document.querySelectorAll('.ai')).pop();
+      const evtSource = new EventSource(url);
+      let aiMsg = '';
+
+      evtSource.onmessage = function(e) {
+        console.log('raw chunk:', '[' + e.data + ']');
+        aiMsg += e.data;
+        aiDiv.innerText = aiMsg;
+        // 新增原始分片实时展示，开发辅助
+        const rawChunks = document.getElementById('raw-chunks');
+        const span = document.createElement('div');
+        span.style.fontFamily = 'monospace';
+        span.style.color = 'gray';
+        span.textContent = '[' + e.data + ']';
+        rawChunks.appendChild(span);
+        rawChunks.scrollTop = rawChunks.scrollHeight;
+      };
+
+      evtSource.onerror = function() {
+        aiDiv.innerHTML += '<br>[连接断开]';
+        evtSource.close();
+      };
+    };
+
+    function printMsg(who, text) {
+      const div = document.createElement('div');
+      div.className = who;
+      div.innerHTML = who === 'user' ? '👤 <b>你：</b> ' + escapeHTML(text)
+                                     : '🤖 <b>AI：</b> ' + escapeHTML(text);
+      chatDiv.appendChild(div);
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+  </script>
+</body>
+</html>
