@@ -199,8 +199,8 @@ curl --request GET      --url http://117.50.221.99:8080/api/v1/datasets/{dataset
 **Example**
 ```bash
 curl -N -H "Accept: text/event-stream" \
-  -G "http://127.0.0.1:8190/query/" \
-  --data-urlencode "original_query=给吹风机做个宣传文案" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=给扫地机器人做个宣传文案" \
   --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
   --data-urlencode "user_id=User_A" \
   --data-urlencode "thread_id=333"
@@ -211,6 +211,14 @@ curl -N -H "Accept: text/event-stream" \
   --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
   --data-urlencode "user_id=User_A" \
   --data-urlencode "thread_id=333"
+
+curl -N -H "Accept: text/event-stream" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=小旋风扫地机器人，受众是家庭主妇，主要卖点是智能导航、大吸力，噪音小" \
+  --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
+  --data-urlencode "user_id=User_A" \
+  --data-urlencode "thread_id=333"
+
 ```
 
 **成功响应**
