@@ -486,8 +486,8 @@ async def choose_action(state: State):
     # Check if last message has tool_calls
     if intention == 'advertisement':
         return 'advertisement_generation'
-    elif intention == 'video_script_generation':
-        return 'video_script_generation'
+    # elif intention == 'video_script_generation':
+    #     return 'video_script_generation'
     else:
         return 'chat'
 

@@ -127,6 +127,9 @@ async def perform_query(
                     #     continue
                     data = event.get("data")
                     print(f"[event_stream] 收到 node: {node} {data}")
+                    if node == 'tools':
+                        print(f"[event_stream] 收到 tools 事件: {data}")
+                        continue
                     if node == 'intention':
                         #print(f"[event_stream] 收到 intention 事件: {data}")
                         intention = None
@@ -170,7 +173,10 @@ async def perform_query(
                         # For intention node, we only output the service message, skip other processing
                         continue
                     
-                    print(f"[event_stream] data: {node}: {data}")
+                    #print(f"[event_stream] data: {node}: {data}")
+                    if node not in {'chatbot', 'summarize', 'agent', 'instagram', 'twitter'}:
+                        print(f"[event_stream] node 不是 chatbot, summarize, agent, instagram, twitter，跳过: {node}")
+                        continue
                     if not isinstance(data, dict):
                         data = {}
                     
@@ -211,33 +217,32 @@ async def perform_query(
                             msg = None
 
                         # Handle different message types
-                        # if msg:
-                        #     # If msg is a single message object
-                        #     if hasattr(msg, "content"):
-                        #         if isinstance(msg.content, str) and msg.content:
-                        #             print(f"[event_stream] 输出消息内容 (单条): {msg.content[:100]}...")
-                        #             yield f"{msg.content}"
-                        #         elif isinstance(msg.content, list):
-                        #             # Handle list content
-                        #             for content_item in msg.content:
-                        #                 if isinstance(content_item, str) and content_item:
-                        #                     print(f"[event_stream] 输出消息内容 (列表项): {content_item[:100]}...")
-                        #                     yield f"{content_item}"
-                        #     # If msg is a list of messages
-                        #     elif isinstance(msg, list):
-                        #         for m in msg:
-                        #             if hasattr(m, "content"):
-                        #                 if isinstance(m.content, str) and m.content:
-                        #                     print(f"[event_stream] 输出消息内容 (列表): {m.content[:100]}...")
-                        #                     yield f"{m.content}"
-                        #                 elif isinstance(m.content, list):
-                        #                     for content_item in m.content:
-                        #                         if isinstance(content_item, str) and content_item:
-                        #                             print(f"[event_stream] 输出消息内容 (列表中的列表项): {content_item[:100]}...")
-                        #                             yield f"{content_item}"
+                        if msg:
+                            def _yield_message_content(message_obj):
+                                if hasattr(message_obj, "content"):
+                                    content = message_obj.content
+                                else:
+                                    content = message_obj
+
+                                if isinstance(content, str) and content.strip():
+                                    print(f"[event_stream] 输出消息内容: {content[:100]}...")
+                                    yield content
+                                elif isinstance(content, list):
+                                    for content_item in content:
+                                        if isinstance(content_item, str) and content_item.strip():
+                                            print(f"[event_stream] 输出消息列表项: {content_item[:100]}...")
+                                            yield content_item
+
+                            if isinstance(msg, list):
+                                for m in msg:
+                                    for content_piece in _yield_message_content(m):
+                                        yield content_piece
+                            else:
+                                for content_piece in _yield_message_content(msg):
+                                    yield content_piece
                 elif ev_type == "on_chain_end":
                     node = event.get("name")
-                    if node != 'chatbot':
+                    if node not in {'chatbot', 'summarize', 'agent'}:
                         continue
                     output = event.get("data", {}).get("output")
                     print(f"[event_stream] on_chain_end node={node}, output={output}")
@@ -265,7 +270,7 @@ async def perform_query(
                                         yield response_text.strip()
                                         continue
 
-                                #yield f"{content}"
+                                yield f"{content}"
                             elif isinstance(content, list):
                                 for item in content:
                                     if isinstance(item, str) and item:

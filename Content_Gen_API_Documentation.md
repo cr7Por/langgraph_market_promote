@@ -206,8 +206,36 @@ curl -N -H "Accept: text/event-stream" \
   --data-urlencode "thread_id=333"
 
 curl -N -H "Accept: text/event-stream" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=生成一个自行车的视频" \
+  --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
+  --data-urlencode "user_id=User_A" \
+  --data-urlencode "thread_id=333"
+
+curl -N -H "Accept: text/event-stream" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=帮我设计个产品" \
+  --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
+  --data-urlencode "user_id=User_A" \
+  --data-urlencode "thread_id=333"
+
+curl -N -H "Accept: text/event-stream" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=帮我宣传太阳能风扇" \
+  --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
+  --data-urlencode "user_id=User_A" \
+  --data-urlencode "thread_id=333"
+请问这款太阳能风扇的主要功能和特点是什么？比如是否带有储能电池、适用场景（如户外、室内、露营等）、是否有其他附加功能（如照明、USB充电等）？另外，这款产品主要面向哪些人群呢？例如户外爱好者、家庭用户、环保人士等
+curl -N -H "Accept: text/event-stream" \
   -G "http://127.0.0.1:8190/query/" \
   --data-urlencode "original_query=名称是清芬牌吹风机，受众是家庭主妇，主要功能是负离子护发、快速干发，智能恒温" \
+  --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
+  --data-urlencode "user_id=User_A" \
+  --data-urlencode "thread_id=333"
+
+curl -N -H "Accept: text/event-stream" \
+  -G "http://117.50.221.99:8190/query/" \
+  --data-urlencode "original_query=名称是清芬牌太阳能风扇，受众是旅游爱好者，主要功能是在野外也能随时降温，夜晚可以照明，里面有充电电池" \
   --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
   --data-urlencode "user_id=User_A" \
   --data-urlencode "thread_id=333"
@@ -302,7 +330,7 @@ curl -X POST "http://127.0.0.1:8188/upload_user_like_ornot?user_id=User_A" \
 
 **Example**
 ```bash
-curl -X POST "http://127.0.0.1:8188/delete_session_history?user_id=User_A&session_id=333"
+curl -X POST "http://117.50.221.99:8190/delete_session_history?user_id=User_A&session_id=333"
 ```
 
 **成功响应**

@@ -199,8 +199,8 @@ curl --request GET      --url http://117.50.221.99:8080/api/v1/datasets/{dataset
 **Example**
 ```bash
 curl -N -H "Accept: text/event-stream" \
-  -G "http://127.0.0.1:8188/query/" \
-  --data-urlencode "original_query=我想咨询医美" \
+  -G "http://127.0.0.1:8190/query/" \
+  --data-urlencode "original_query=我想买自行车" \
   --data-urlencode "dataset_id=4b8c848eb31011f08b4c22715a4cef8f" \
   --data-urlencode "user_id=User_A" \
   --data-urlencode "thread_id=333" \
